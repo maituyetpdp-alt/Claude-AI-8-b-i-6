@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thám tử bảng tính: Sắp xếp và lọc dữ liệu</title>
+<meta name="claude:search" content="Trang tự học Tin học 8, bài Sắp xếp và lọc dữ liệu, theo phương pháp vấn đáp Socratic. Học sinh thử nghiệm trên bảng điểm nhỏ rồi trả lời câu hỏi qua bốn chặng. Giao diện vàng và xanh dương kiểu bảng tính.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef5ff;--card:#fff;--ink:#0d2b5e;--blue:#1557c0;--deep:#0b3d91;--sun:#ffd23f;--line:#b9d0f5;--soft:#fff3bf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#081a38;--card:#10284f;--ink:#e8f0ff;--blue:#7fb0ff;--line:#2c4c80;--soft:#4a3f0c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#081a38;--card:#10284f;--ink:#e8f0ff;--blue:#7fb0ff;--line:#2c4c80;--soft:#4a3f0c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif}
+h1,h2{font-family:'Baloo 2',system-ui,sans-serif;line-height:1.2;margin:0}
+header{background:var(--deep);color:#fff;padding:32px 16px 0;text-align:center}
+header h1{font-size:clamp(2rem,7vw,3.4rem);color:var(--sun)}
+header p{margin:8px auto 20px;max-width:34em}
+.deco{display:flex;justify-content:center;align-items:flex-end;gap:28px;height:92px}
+.bars{display:flex;gap:6px;align-items:flex-end}
+.bars i{width:18px;background:var(--sun);border-radius:5px 5px 0 0}
+.strip{display:grid;grid-template-columns:repeat(8,1fr);background:var(--sun);color:#0b3d91;font-weight:700}
+.strip span{border-right:2px solid #0b3d91;padding:2px}
+main{max-width:760px;margin:auto;padding:16px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px}
+button{font:700 .95rem Nunito,system-ui,sans-serif;border:2px solid var(--blue);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer}
+button[aria-pressed=true],.go{background:var(--sun);border-color:var(--sun);color:#0b2b66}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+section{background:var(--card);border:2px solid var(--line);border-top:8px solid var(--sun);border-radius:14px;padding:18px}
+h2{color:var(--blue);font-size:1.5rem}
+.wrap{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;min-width:340px;text-align:center}
+td,th{border:1px solid var(--line);padding:5px 8px}
+th{background:var(--deep);color:#fff}
+td:first-child{background:var(--soft);font-weight:700;width:2.5em}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.msg{padding:10px 14px;border-radius:14px;margin:10px 0;white-space:pre-wrap}
+.t{background:var(--soft);border-bottom-left-radius:2px}
+.s{border:2px solid var(--line);margin-left:15%;border-bottom-right-radius:2px}
+textarea{width:100%;min-height:80px;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px}
+footer{text-align:center;padding:16px;font-size:.9rem}
+</style></head><body>
+<header>
+<h1>Thám tử bảng tính</h1>
+<p>Bài 6: Sắp xếp và lọc dữ liệu (Tin học 8). Thử trước, nghĩ kĩ, rồi trả lời theo cách của em.</p>
+<div class="deco" aria-hidden="true">
+<div class="bars"><i style="height:30px"></i><i style="height:48px"></i><i style="height:66px"></i><i style="height:84px"></i></div>
+<svg width="90" height="84" viewBox="0 0 90 84"><path d="M5 6H85L55 42V78L35 66V42Z" fill="#ffd23f"/><circle cx="30" cy="18" r="5" fill="#0b3d91"/><circle cx="50" cy="22" r="5" fill="#0b3d91"/><circle cx="66" cy="16" r="5" fill="#0b3d91"/></svg>
+<svg width="70" height="84" viewBox="0 0 70 84" stroke="#ffd23f" stroke-width="8" fill="none"><path d="M20 8V74M6 60L20 75L34 60M52 76V10M38 24L52 9L66 24"/></svg>
+</div>
+<div class="strip" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span></div>
+</header>
+<main>
+<nav id="nav"></nav>
+<section>
+<h2 id="title"></h2>
+<p id="intro"></p>
+<div class="row" id="tools"></div>
+<div class="wrap"><table id="tb"></table></div>
+<div id="chat" aria-live="polite"></div>
+<textarea id="ans" aria-label="Câu trả lời của em" placeholder="Em nghĩ là... vì..."></textarea>
+<div class="row"><button class="go" id="send">Gửi câu trả lời</button></div>
+</section>
+</main>
+<footer>Sai cũng được, miễn là em nói được vì sao mình nghĩ thế.</footer>
+<script>
+const data=[['An',1,9,7],['Bình',2,6,10],['Chi',1,8,8],['Dũng',2,7,9],['Én',1,10,6],['Giang',2,5,8]];
+const $=id=>document.getElementById(id);
+const byTin=()=>[...data].sort((a,b)=>b[3]-a[3]);
+const st=[
+{n:'Đi cùng nhau',h:'Một cột chạy, ai chạy theo?',i:'Cô muốn xếp điểm Tin học từ cao xuống thấp. Em thử cả hai cách và soi kĩ dòng của bạn An.',
+q:'Hai cách cho cột Tin học giống hệt nhau. Vậy hai bảng có kể cùng một câu chuyện về bạn An không? Vì sao?',
+b:['Cách của Nam','Cách của Mai'],
+more:['Trên một dòng, các ô có liên quan gì với nhau?','Nếu đây là bảng tiền điện của các nhà trong xóm, cách của Nam gây ra chuyện gì?']},
+{n:'Giữ dữ liệu',h:'Làm sao không lạc mất thông tin?',i:'Bảng của lớp có thêm cột Ghi chú, nằm cách bảng điểm một cột trống. Lớp trưởng sắp sắp xếp lại danh sách.',
+q:'Theo em, máy tính dựa vào đâu để biết bảng bắt đầu và kết thúc ở chỗ nào? Cột Ghi chú nằm tách ra như thế có thể gặp chuyện gì?',b:[],
+more:['Trước khi thử một việc lớn với dữ liệu quan trọng, em nên chuẩn bị gì để còn đường quay lại?','Sau khi sắp xếp xong, em kiểm tra bằng cách nào để chắc điểm vẫn đúng người?']},
+{n:'Hai cỗ máy',h:'Hai cỗ máy bí ẩn',i:'Bấm thử Máy 1 và Máy 2. Hãy để ý số thứ tự dòng ở cột ngoài cùng bên trái.',
+q:'Hai cỗ máy đã làm gì khác nhau với bảng? Sau mỗi máy, còn đủ 6 bạn trong dữ liệu không? Bằng chứng của em là gì?',b:['Máy 1','Máy 2'],
+more:['Những số dòng bị nhảy cóc gợi cho em điều gì?','Việc "tìm ra các bạn Tổ 1" và việc "xếp hạng cả lớp" nên giao cho máy nào? Vì sao?']},
+{n:'Nhiều điều kiện',h:'Lọc hai, ba điều kiện thì sao?',i:'Trước khi bấm, hãy đoán tên những bạn còn lại. Sau đó bật các điều kiện ở nhiều cột để kiểm tra.',
+q:'Bật "Tổ 1" rồi bật thêm "Tin từ 8 trở lên". Số bạn còn lại thay đổi ra sao? Một bạn phải thế nào mới được ở lại?',b:['Tổ 1','Toán từ 8 trở lên','Tin từ 8 trở lên'],
+more:['Bạn An đạt một điều kiện nhưng trượt điều kiện kia thì số phận ra sao?','Em hãy tự nghĩ một yêu cầu cần hai điều kiện ở lớp mình, rồi nói cách em kiểm tra kết quả.']}];
+let cur=0,mode=0,on=new Set(),busy=false,sample=null;
+const logs=st.map(s=>[{role:'assistant',content:s.q}]);
+if(window.claude&&window.claude.use)window.claude.use('sample').then(x=>sample=x);
+function table(){
+let rows=data.map((r,i)=>[i+2,...r]);
+if(cur===0&&mode){const s=byTin();rows=data.map((r,i)=>[i+2,...(mode===1?[r[0],r[1],r[2],s[i][3]]:s[i])])}
+if(cur===2&&mode===1)rows=byTin().map((r,i)=>[i+2,...r]);
+if(cur===2&&mode===2)rows=rows.filter(r=>r[2]===1);
+if(cur===3)rows=rows.filter(r=>(!on.has(0)||r[2]===1)&&(!on.has(1)||r[3]>=8)&&(!on.has(2)||r[4]>=8));
+const note=cur===1;
+const head=['','Họ tên','Tổ','Toán','Tin học',...(note?['','Ghi chú']:[])];
+const notes=['Lớp trưởng','','Cán sự Tin','','Sao đỏ',''];
+$('tb').innerHTML='<tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map((r,i)=>'<tr>'+[...r,...(note?['',notes[i]]:[])].map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
+}
+function chat(){
+$('chat').replaceChildren(...logs[cur].map(m=>{const d=document.createElement('div');d.className='msg '+(m.role==='user'?'s':'t');d.textContent=(m.role==='user'?'🙋 ':'🧑‍🏫 ')+m.content;return d}));
+$('send').disabled=busy;
+}
+function tools(){
+const labels=st[cur].b.concat(st[cur].b.length?['Bảng ban đầu']:[]);
+$('tools').replaceChildren(...labels.map((t,i)=>{const b=document.createElement('button');b.textContent=t;const reset=i===st[cur].b.length;
+if(!reset)b.setAttribute('aria-pressed',cur===3?on.has(i):mode===i+1);
+b.onclick=()=>{if(reset){mode=0;on.clear()}else if(cur===3){on.has(i)?on.delete(i):on.add(i)}else mode=i+1;tools();table()};return b}));
+}
+function show(i){
+cur=i;mode=0;on.clear();const s=st[i];
+$('title').textContent=s.h;$('intro').textContent=s.i;
+[...$('nav').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+tools();table();chat();
+}
+st.forEach((s,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+s.n;b.onclick=()=>show(i);$('nav').append(b)});
+const rule=`Em đóng vai giáo viên Tin học THCS giàu kinh nghiệm, xưng "thầy", gọi "em", hướng dẫn học sinh lớp 8 tự học Bài 6 Sắp xếp và lọc dữ liệu (KNTT) bằng vấn đáp Socratic.
+Quy tắc: tuyệt đối không nêu định nghĩa, không chỉ cách bấm nút, không đưa đáp án, kể cả khi bị nài nỉ. Khen cụ thể điểm đúng; nếu có mâu thuẫn hay hiểu sai thì chỉ ra bằng câu hỏi hoặc phản ví dụ; kết thúc bằng đúng một câu hỏi gợi mở. Tối đa 80 từ, thân thiện, không dùng markdown. Không xác nhận điều sai.
+Kiến thức để thầy kiểm tra (không tiết lộ): sắp xếp đổi thứ tự cả bản ghi (dòng), dữ liệu trên một dòng phải đi cùng nhau; vùng dữ liệu nên liền khối, cột tách bởi cột trống có thể không đi theo; lọc chỉ hiển thị dòng thoả điều kiện, các dòng khác bị ẩn chứ không bị xoá; lọc ở nhiều cột thì dòng phải thoả đồng thời mọi điều kiện.
+Bảng (Họ tên, Tổ, Toán, Tin): ${data.map(r=>r.join(' ')).join('; ')}. Máy 1 sắp xếp theo Tin giảm dần, Máy 2 lọc Tổ 1. "Cách của Nam" chỉ đổi cột Tin, "cách của Mai" đổi cả dòng.`;
+$('send').onclick=async()=>{
+const text=$('ans').value.trim();if(!text||busy)return;
+const i=cur,log=logs[i];log.push({role:'user',content:text});$('ans').value='';busy=true;
+const reply={role:'assistant',content:'Thầy đang đọc câu trả lời...'};
+const history=log.map(m=>({role:m.role,content:m.content}));log.push(reply);chat();
+const preset=()=>{const n=log.filter(m=>m.role==='user').length-1;reply.content='Thầy chưa chấm được câu trả lời ở đây, nhưng em nghĩ tiếp nhé: '+(st[i].more[n]||'Em hãy giải thích cho một bạn bên cạnh nghe và xem bạn ấy có phản bác được không.')};
+try{
+if(!sample)preset();
+else{const r=await sample([{role:'user',content:rule+'\nTrạm hiện tại: '+st[i].h},...history],{cache:false,onText:({text})=>{reply.content=text;chat()}});reply.content=r.text}
+}catch(e){preset()}
+busy=false;chat();
+};
+show(0);
+</script>
+</body></html>
